@@ -132,7 +132,23 @@ def create_booking(b: BookingRequest, background: BackgroundTasks, user: dict = 
     start = datetime.strptime(b.start_time, "%Y-%m-%d %H:%M")
     end = start + timedelta(minutes=service["duration_min"])
     end_text = end.strftime("%Y-%m-%d %H:%M")
+    
+    if end.date() != start.date():
+        conn.close()
+        raise HTTPException(status_code=400, detail="Booking must end the same day")
 
+    day_name = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][start.weekday()]
+    in_hours = conn.execute(
+        "SELECT 1 FROM availability "
+        "WHERE owner_id = %s AND day_of_week = %s "
+        "AND start_time <= %s AND end_time >= %s",
+        (service["owner_id"], day_name,
+         start.strftime("%H:%M"), end.strftime("%H:%M")),
+    ).fetchone()
+    if not in_hours:
+        conn.close()
+        raise HTTPException(status_code=400, detail="Outside working hours")
+    
     conflict = conn.execute(
         "SELECT bookings.id FROM bookings "
         "JOIN services ON bookings.service_id = services.id "

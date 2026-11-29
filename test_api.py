@@ -51,6 +51,8 @@ def make_user(client, name, email, role):
 
 def test_overlap_rules(client):
     owner = make_user(client, "Amy", "amy@mail.com", "owner")
+    client.post("/availability", headers=owner, json={
+        "day_of_week": "Wed", "start_time": "09:00", "end_time": "17:00"})
     customer = make_user(client, "Sam", "sam@mail.com", "customer")
     s = client.post("/services", headers=owner, json={
         "name": "Haircut", "duration_min": 30, "price": 15})
@@ -75,6 +77,8 @@ def test_booking_requires_login(client):
 
 def test_cannot_cancel_someone_elses_booking(client):
     owner = make_user(client, "Amy", "amy@mail.com", "owner")
+    client.post("/availability", headers=owner, json={
+        "day_of_week": "Wed", "start_time": "09:00", "end_time": "17:00"})
     sam = make_user(client, "Sam", "sam@mail.com", "customer")
     lee = make_user(client, "Lee", "lee@mail.com", "customer")
     sid = client.post("/services", headers=owner, json={
@@ -93,3 +97,20 @@ def test_invalid_email_rejected(client):
         "name": "Bad", "email": "preet",
         "password": "password123", "role": "customer"})
     assert r.status_code == 422
+
+
+def test_booking_outside_working_hours(client):
+    owner = make_user(client, "Amy", "amy@mail.com", "owner")
+    customer = make_user(client, "Sam", "sam@mail.com", "customer")
+    client.post("/availability", headers=owner, json={
+        "day_of_week": "Mon", "start_time": "09:00", "end_time": "17:00"})
+    sid = client.post("/services", headers=owner, json={
+        "name": "Haircut", "duration_min": 30, "price": 15}).json()["id"]
+
+    night = client.post("/bookings", headers=customer, json={
+        "service_id": sid, "start_time": "2026-12-07 03:00"})
+    assert night.status_code == 400
+
+    morning = client.post("/bookings", headers=customer, json={
+        "service_id": sid, "start_time": "2026-12-07 09:00"})
+    assert morning.status_code == 201
