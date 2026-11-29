@@ -3,6 +3,7 @@ import os
 import jwt
 import smtplib
 import psycopg
+from fastapi.responses import RedirectResponse
 from fastapi import FastAPI
 from datetime import datetime, timedelta
 from fastapi import HTTPException
@@ -132,7 +133,7 @@ def create_booking(b: BookingRequest, background: BackgroundTasks, user: dict = 
     start = datetime.strptime(b.start_time, "%Y-%m-%d %H:%M")
     end = start + timedelta(minutes=service["duration_min"])
     end_text = end.strftime("%Y-%m-%d %H:%M")
-    
+
     if end.date() != start.date():
         conn.close()
         raise HTTPException(status_code=400, detail="Booking must end the same day")
@@ -336,5 +337,9 @@ def send_email(to: str, subject: str, body: str):
     with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
         server.login(user, password)
         server.send_message(msg)
+
+@app.get("/", include_in_schema=False)
+def home():
+    return RedirectResponse("/app/")
 
 app.mount("/app", StaticFiles(directory="static", html=True), name="static")
