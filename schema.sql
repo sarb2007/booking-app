@@ -1,7 +1,5 @@
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE users (
-    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    id            SERIAL PRIMARY KEY,
     name          TEXT NOT NULL,
     email         TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
@@ -9,15 +7,15 @@ CREATE TABLE users (
 );
 
 CREATE TABLE services (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    id           SERIAL PRIMARY KEY,
     name         TEXT NOT NULL,
     duration_min INTEGER NOT NULL,
-    price        REAL NOT NULL,
+    price        NUMERIC(8,2) NOT NULL,
     owner_id     INTEGER NOT NULL,
     FOREIGN KEY (owner_id) REFERENCES users(id)
 );
 CREATE TABLE bookings (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    id          SERIAL PRIMARY KEY,
     customer_id INTEGER NOT NULL,
     service_id  INTEGER NOT NULL,
     start_time  TEXT NOT NULL,
@@ -27,7 +25,7 @@ CREATE TABLE bookings (
     FOREIGN KEY (service_id)  REFERENCES services(id)
 );
 CREATE TABLE availability (
-    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    id           SERIAL PRIMARY KEY,
     day_of_week  TEXT NOT NULL,
     start_time   TEXT NOT NULL,
     end_time     TEXT NOT NULL,
