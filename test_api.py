@@ -114,3 +114,14 @@ def test_booking_outside_working_hours(client):
     morning = client.post("/bookings", headers=customer, json={
         "service_id": sid, "start_time": "2026-12-07 09:00"})
     assert morning.status_code == 201
+
+def test_availability_time_is_normalised(client):
+    owner = make_user(client, "Amy", "amy@mail.com", "owner")
+    customer = make_user(client, "Sam", "sam@mail.com", "customer")
+    client.post("/availability", headers=owner, json={
+        "day_of_week": "Mon", "start_time": "9:00", "end_time": "17:00"})
+    sid = client.post("/services", headers=owner, json={
+        "name": "Haircut", "duration_min": 30, "price": 15}).json()["id"]
+    r = client.post("/bookings", headers=customer, json={
+        "service_id": sid, "start_time": "2026-12-07 09:00"})
+    assert r.status_code == 201

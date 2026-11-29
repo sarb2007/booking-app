@@ -99,7 +99,9 @@ async function bookSlot(serviceId, startTime) {
   } else if (res.status === 401 || res.status === 403) {
     msg.textContent = "Please log in as a customer";
   } else {
-    msg.textContent = "Something went wrong";
+    let detail = "";
+    try { detail = (await res.json()).detail; } catch (e) {}
+    msg.textContent = "Could not book: " + (typeof detail === "string" ? detail : "invalid request");
   }
   loadSlots();
   loadBookings();

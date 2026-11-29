@@ -272,7 +272,7 @@ def set_availability(a: AvailabilityRequest, user: dict = Depends(get_current_us
     cur = conn.execute(
         "INSERT INTO availability (day_of_week, start_time, end_time, owner_id) "
         "VALUES (%s, %s, %s, %s) RETURNING id",
-        (a.day_of_week, a.start_time, a.end_time, user["id"]),
+        (a.day_of_week, start.strftime("%H:%M"), end.strftime("%H:%M"), user["id"]),
     )
     conn.commit()
     new_id = cur.fetchone()["id"]
