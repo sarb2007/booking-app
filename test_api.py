@@ -1,16 +1,24 @@
-import sqlite3
+import os
+import psycopg
 import pytest
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 import main
 
+load_dotenv()
+TEST_URL = os.environ.get("TEST_DATABASE_URL")
+
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    db_file = str(tmp_path / "test.db")
-    conn = sqlite3.connect(db_file)
+def client(monkeypatch):
+    assert TEST_URL, "Set TEST_DATABASE_URL in .env"
+    assert TEST_URL != os.environ.get("DATABASE_URL"), "Test DB must not be the real DB"
+    conn = psycopg.connect(TEST_URL, autocommit=True)
+    conn.execute("DROP SCHEMA public CASCADE")
+    conn.execute("CREATE SCHEMA public")
     with open("schema.sql") as f:
-        conn.executescript(f.read())
+        conn.execute(f.read())
     conn.close()
-    monkeypatch.setattr(main, "DB_PATH", db_file)
+    monkeypatch.setattr(main, "DATABASE_URL", TEST_URL)
     return TestClient(main.app)
 
 def test_register_and_login(client):
