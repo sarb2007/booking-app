@@ -4,96 +4,180 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Book an appointment</title>
+
+  <!-- Two free Google fonts: Fraunces for headings, Inter for everything else -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- ============ Header ============
+       Visitors see Log in / Sign up. Logged-in users see their name and Log out.
+       app.js (updateView) decides which of the two <nav> blocks is shown. -->
   <header class="topbar">
-    <span class="brand">Shop name</span>
-    <nav id="nav-out">
-      <button onclick="showAuth()">Log in</button>
-      <button class="primary" onclick="showAuth()">Sign up</button>
+    <span class="brand">Sarb barber</span>
+
+    <nav id="nav-out" aria-label="Account">
+      <button type="button" onclick="openAuth('login')">Log in</button>
+      <button type="button" class="primary" onclick="openAuth('signup')">Sign up</button>
     </nav>
-    <nav id="nav-in" hidden>
+
+    <nav id="nav-in" aria-label="Account" hidden>
       <span id="hello"></span>
-      <button onclick="logout()">Log out</button>
+      <button type="button" onclick="logout()">Log out</button>
     </nav>
   </header>
 
   <main>
 
+    <!-- ============ Hero ============ -->
     <section class="hero">
       <h1>Fresh cuts, easy booking</h1>
       <p>See when we're free and book in a few taps.</p>
-      <button id="hero-btn" class="primary" onclick="document.getElementById('services-title').scrollIntoView({behavior: 'smooth'})">See availability</button>
+      <button type="button" id="hero-btn" class="primary" onclick="scrollToId('book-card')">See availability</button>
     </section>
 
-    <section class="card">
+    <!-- ============ Services ============
+         The cards are filled in by loadServices() in app.js. -->
+    <section class="card" id="services-card">
       <h2 id="services-title">Our services</h2>
       <div id="services" class="service-list"></div>
+      <p id="services-msg" class="msg" role="status"></p>
     </section>
 
-    <section class="card">
+    <!-- ============ Day, time and confirm ============
+         Visitors only see what is free or booked.
+         Logged-in customers can pick a time and confirm. -->
+    <section class="card" id="book-card">
       <h2 id="slots-title">Availability</h2>
-      <input type="date" id="date" onchange="loadSlots()">
-      <p id="slots-msg"></p>
-      <ul id="slots"></ul>
-      <p id="book-msg"></p>
+
+      <div id="days" class="days" role="group" aria-label="Day"></div>
+      <div id="slots" class="slots"></div>
+      <p id="slots-msg" class="msg" role="status"></p>
+
+      <p class="legend"><span class="l-free">Available</span> <span class="l-taken">Booked</span></p>
+
+      <!-- Only shown to visitors who are not logged in -->
+      <p id="login-hint" class="hint">
+        Want to book?
+        <button type="button" class="link" onclick="openAuth('login')">Log in</button>
+        or
+        <button type="button" class="link" onclick="openAuth('signup')">sign up</button>
+        to pick a time.
+      </p>
+
+      <!-- Appears after a customer taps a free time -->
+      <div id="confirm-bar" class="confirm" hidden>
+        <div class="confirm-text">
+          <strong id="confirm-title"></strong>
+          <span id="confirm-sub" class="meta"></span>
+        </div>
+        <button type="button" id="confirm-btn" class="primary" onclick="confirmBooking()">Confirm booking</button>
+      </div>
+
+      <p id="book-msg" class="msg" role="status"></p>
     </section>
 
-    <section class="card">
-      <h2>Sign up</h2>
-      <input id="su-name" placeholder="Name">
-      <input id="su-email" placeholder="Email">
-      <input id="su-password" type="password" placeholder="Password (8+ characters)">
-      <select id="su-role">
-        <option value="customer">Customer</option>
-        <option value="owner">Business owner</option>
-      </select>
-      <button onclick="register()">Sign up</button>
-      <p id="signup-msg"></p>
-    </section>
-
-    <section class="card">
-      <h2>Log in</h2>
-      <input id="email" placeholder="Email">
-      <input id="password" type="password" placeholder="Password">
-      <button onclick="login()">Log in</button>
-      <p id="status"></p>
-    </section>
-
+    <!-- ============ Owner tools ============
+         Hidden for everyone except logged-in business owners.
+         (This gets a proper dashboard in the next step.) -->
     <div id="owner-tools" class="card" hidden>
       <h2>Owner tools</h2>
+
       <h3>Add a service</h3>
-      <input id="svc-name" placeholder="Service name">
-      <input id="svc-duration" type="number" placeholder="Minutes">
-      <input id="svc-price" type="number" step="0.01" placeholder="Price">
-      <button onclick="addService()">Add service</button>
-      <p id="svc-msg"></p>
+      <div class="row">
+        <input id="svc-name" placeholder="Service name" aria-label="Service name">
+        <input id="svc-duration" type="number" min="1" placeholder="Minutes" aria-label="Minutes">
+        <input id="svc-price" type="number" min="0" step="0.01" placeholder="Price" aria-label="Price">
+        <button type="button" onclick="addService()">Add service</button>
+      </div>
+      <p id="svc-msg" class="msg" role="status"></p>
 
       <h3>Set working hours</h3>
-      <select id="av-day">
-        <option>Mon</option><option>Tue</option><option>Wed</option>
-        <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
-      </select>
-      <input id="av-start" type="time">
-      <input id="av-end" type="time">
-      <button onclick="setHours()">Save hours</button>
-      <p id="av-msg"></p>
+      <div class="row">
+        <select id="av-day" aria-label="Day of the week">
+          <option>Mon</option><option>Tue</option><option>Wed</option>
+          <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+        </select>
+        <input id="av-start" type="time" aria-label="Opening time">
+        <input id="av-end" type="time" aria-label="Closing time">
+        <button type="button" onclick="setHours()">Save hours</button>
+      </div>
+      <p id="av-msg" class="msg" role="status"></p>
     </div>
 
-    <section class="card">
-      <h2>My bookings</h2>
-      <button onclick="loadBookings()">Refresh</button>
-      <p id="bookings-msg"></p>
-      <ul id="bookings"></ul>
+    <!-- ============ My bookings ============
+         Hidden until someone is logged in. -->
+    <section class="card" id="bookings-card" hidden>
+      <h2 id="bookings-title">My bookings</h2>
+      <div id="bookings"></div>
+      <p id="bookings-msg" class="msg" role="status"></p>
     </section>
 
   </main>
 
+  <!-- ============ Footer ============
+       Replace the [placeholders] with the real shop details. -->
+  <footer class="footer">
+    <p>[Shop address]</p>
+    <p>[Opening hours]</p>
+    <p>[Phone number]</p>
+  </footer>
+
+  <!-- ============ Log in / Sign up pop-up ============
+       A native <dialog>: the browser handles Esc to close and keyboard focus for us.
+       Clicking the dark area outside it also closes it (see app.js). -->
+  <dialog id="auth" aria-labelledby="auth-title">
+    <div class="dialog-inner">
+      <button type="button" class="close" aria-label="Close" onclick="document.getElementById('auth').close()">&times;</button>
+      <h2 id="auth-title">Log in</h2>
+
+      <!-- Log in form. Using a real <form> means Enter submits it
+           and browsers can offer to save the password. -->
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="primary wide">Log in</button>
+        <p class="switch">New here? <button type="button" class="link" onclick="switchAuth('signup')">Create an account</button></p>
+      </form>
+
+      <!-- Sign up form (hidden until the visitor chooses it) -->
+      <form id="signup-form" onsubmit="handleSignup(event)" hidden>
+        <div class="field">
+          <label for="su-name">Name</label>
+          <input id="su-name" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="su-email">Email</label>
+          <input id="su-email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="su-password">Password (8+ characters)</label>
+          <input id="su-password" type="password" autocomplete="new-password" minlength="8" required>
+        </div>
+        <div class="field">
+          <label for="su-role">I am a</label>
+          <select id="su-role">
+            <option value="customer">Customer</option>
+            <option value="owner">Business owner</option>
+          </select>
+        </div>
+        <button type="submit" class="primary wide">Create account</button>
+        <p class="switch">Already have an account? <button type="button" class="link" onclick="switchAuth('login')">Log in</button></p>
+      </form>
+
+      <p id="auth-msg" class="msg" role="alert"></p>
+    </div>
+  </dialog>
+
   <script src="app.js"></script>
 </body>
 </html>
-
