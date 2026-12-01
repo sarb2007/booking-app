@@ -223,8 +223,17 @@ function setHours() {
 // update view based on role
 
 function updateView() {
+  const token = localStorage.getItem("token");
   const role = localStorage.getItem("role");
+  document.getElementById("nav-out").hidden = !!token;
+  document.getElementById("nav-in").hidden = !token;
+  document.getElementById("hello").textContent = "Hi, " + (localStorage.getItem("name") || "");
+  document.getElementById("hero-btn").textContent = token ? "Book now" : "See availability";
   document.getElementById("owner-tools").hidden = role !== "owner";
+}
+
+function showAuth() {
+  document.getElementById("email").scrollIntoView({behavior: "smooth"});
 }
 
 // logout function

@@ -83,7 +83,7 @@ class AvailabilityRequest(BaseModel):
 def login(creds: LoginRequest):
     conn = get_db()
     user = conn.execute(
-        "SELECT id, password_hash, role FROM users WHERE email = %s",
+        "SELECT id, name, password_hash, role FROM users WHERE email = %s",
         (creds.email,),
     ).fetchone()
     conn.close()
@@ -99,7 +99,7 @@ def login(creds: LoginRequest):
         "exp": datetime.now(timezone.utc) + timedelta(hours=1),
     }
     token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
-    return {"access_token": token, "token_type": "bearer", "role": user["role"]}
+    return {"access_token": token, "token_type": "bearer", "role": user["role"], "name": user["name"]}
 
 def get_current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
     try:

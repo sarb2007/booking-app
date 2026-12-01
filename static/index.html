@@ -1,82 +1,100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Book an appointment</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book an appointment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- sign up form -->
-    <h2>Sign up</h2>
-    <input id="su-name" placeholder="Name">
-    <input id="su-email" placeholder="Email">
-    <input id="su-password" type="password" placeholder="Password (8+ characters)">
-    <select id="su-role">
-    <option value="customer">Customer</option>
-    <option value="owner">Business owner</option>
-    </select>
-    <button onclick="register()">Sign up</button>
-    <p id="signup-msg"></p>
 
-    <!-- login form -->
-    <h2>Log in</h2>
-    <input id="email" placeholder="Email">
-    <input id="password" type="password" placeholder="Password">
-    <button onclick="login()">Log in</button>
-    <p id="status"></p>  
-    <!-- services list -->
-    <h1>Services</h1>
-    <ul id="services"></ul>
+  <header class="topbar">
+    <span class="brand">Shop name</span>
+    <nav id="nav-out">
+      <button onclick="showAuth()">Log in</button>
+      <button class="primary" onclick="showAuth()">Sign up</button>
+    </nav>
+    <nav id="nav-in" hidden>
+      <span id="hello"></span>
+      <button onclick="logout()">Log out</button>
+    </nav>
+  </header>
 
-    <button onclick="logout()">Log out</button>
-    <!-- now free slots -->
+  <main>
 
-    <h2>Free slots</h2>
-    <select id="service-select"></select>
-    <input type="date" id="date">
-    <button onclick="loadSlots()">Show slots</button>
-    <p id="slots-msg"></p>
-    <ul id="slots"></ul>
+    <section class="hero">
+      <h1>Fresh cuts, easy booking</h1>
+      <p>See when we're free and book in a few taps.</p>
+      <button id="hero-btn" class="primary" onclick="document.getElementById('services-title').scrollIntoView({behavior: 'smooth'})">See availability</button>
+    </section>
 
-    <p id="book-msg"></p>
+    <section class="card">
+      <h2 id="services-title">Services</h2>
+      <ul id="services"></ul>
+    </section>
 
+    <section class="card">
+      <h2>Free slots</h2>
+      <select id="service-select"></select>
+      <input type="date" id="date">
+      <button onclick="loadSlots()">Show slots</button>
+      <p id="slots-msg"></p>
+      <ul id="slots"></ul>
+      <p id="book-msg"></p>
+    </section>
 
-    <!-- owner tools -->
+    <section class="card">
+      <h2>Sign up</h2>
+      <input id="su-name" placeholder="Name">
+      <input id="su-email" placeholder="Email">
+      <input id="su-password" type="password" placeholder="Password (8+ characters)">
+      <select id="su-role">
+        <option value="customer">Customer</option>
+        <option value="owner">Business owner</option>
+      </select>
+      <button onclick="register()">Sign up</button>
+      <p id="signup-msg"></p>
+    </section>
 
-    <div id="owner-tools" hidden>
-        <h2>Owner tools</h2>
-        <h3>Add a service</h3>
-        <input id="svc-name" placeholder="Service name">
-        <input id="svc-duration" type="number" placeholder="Minutes">
-        <input id="svc-price" type="number" step="0.01" placeholder="Price">
-        <button onclick="addService()">Add service</button>
-        <p id="svc-msg"></p>
-        
+    <section class="card">
+      <h2>Log in</h2>
+      <input id="email" placeholder="Email">
+      <input id="password" type="password" placeholder="Password">
+      <button onclick="login()">Log in</button>
+      <p id="status"></p>
+    </section>
 
-        <h3>Set working hours</h3>
-        <select id="av-day">
+    <div id="owner-tools" class="card" hidden>
+      <h2>Owner tools</h2>
+      <h3>Add a service</h3>
+      <input id="svc-name" placeholder="Service name">
+      <input id="svc-duration" type="number" placeholder="Minutes">
+      <input id="svc-price" type="number" step="0.01" placeholder="Price">
+      <button onclick="addService()">Add service</button>
+      <p id="svc-msg"></p>
+
+      <h3>Set working hours</h3>
+      <select id="av-day">
         <option>Mon</option><option>Tue</option><option>Wed</option>
         <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
-        </select>
-        <input id="av-start" type="time">
-        <input id="av-end" type="time">
-        <button onclick="setHours()">Save hours</button>
-        <p id="av-msg"></p>
+      </select>
+      <input id="av-start" type="time">
+      <input id="av-end" type="time">
+      <button onclick="setHours()">Save hours</button>
+      <p id="av-msg"></p>
     </div>
-    <!-- my bookings -->
 
-    <h2>My bookings</h2>
-    <button onclick="loadBookings()">Refresh</button>
-    <p id="bookings-msg"></p>
-    <ul id="bookings"></ul>
+    <section class="card">
+      <h2>My bookings</h2>
+      <button onclick="loadBookings()">Refresh</button>
+      <p id="bookings-msg"></p>
+      <ul id="bookings"></ul>
+    </section>
 
+  </main>
 
-
-<script src="app.js"></script>
-
-
+  <script src="app.js"></script>
 </body>
 </html>
