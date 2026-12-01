@@ -1,12 +1,82 @@
+:root {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --ink: #1F2937;
+  --muted: #5B6575;
+  --line: #D9DEE6;
+  --line-strong: #B7C0CE;
+  --accent: #3B5B8C;
+  --accent-hover: #2F4A75;
+  --accent-soft: #E4EAF4;
+  --taken: #EEF0F3;
+  --radius: 12px;
+  --ease: 150ms ease;
+}
+
+* { box-sizing: border-box; }
+
 body {
-  font-family: system-ui, sans-serif;
-  max-width: 600px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  line-height: 1.6;
 }
-input, button {
-  padding: 0.5rem;
-  margin: 0.25rem 0;
+
+h1, h2, h3 {
+  font-family: Fraunces, Georgia, serif;
+  font-weight: 500;
+  margin: 0 0 0.5rem;
 }
-.free { color: green; }
-.taken { color: red; text-decoration: line-through; }
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+input, select {
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  transition: background var(--ease), border-color var(--ease), transform var(--ease);
+}
+button:hover { background: var(--accent-soft); border-color: var(--accent); }
+button:active { transform: scale(0.98); }
+
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover { background: var(--accent-hover); }
+
+.free { color: var(--accent); }
+.taken { color: var(--muted); text-decoration: line-through; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
