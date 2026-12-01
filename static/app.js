@@ -1,3 +1,5 @@
+let selectedService = null;
+
 // login function
 async function login() {
     const res = await fetch("/login", {
@@ -16,6 +18,7 @@ async function login() {
     const data = await res.json();
     localStorage.setItem("token", data.access_token);
     localStorage.setItem("role", data.role);
+    localStorage.setItem("name", data.name);
     updateView();
     status.textContent = "Logged in";
     loadBookings();
@@ -24,20 +27,34 @@ async function login() {
 
 // load services function
 async function loadServices() {
-    const res = await fetch("/services");
-    const services = await res.json();
-    const list = document.getElementById("services");
-    for (const s of services) {
-        const li = document.createElement("li");
-        li.textContent = `${s.name} - ${s.duration_min} min - £${s.price}`;
-        list.appendChild(li);
-        const option = document.createElement("option");
-        option.value = s.id;
-        option.textContent = s.name;
-        document.getElementById("service-select").appendChild(option);
-    }
+  const res = await fetch("/services");
+  const services = await res.json();
+  const box = document.getElementById("services");
+  box.replaceChildren();
+  for (const s of services) {
+    const card = document.createElement("button");
+    card.className = "service";
+    const name = document.createElement("span");
+    name.textContent = s.name;
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = `${s.duration_min} min · £${Number(s.price).toFixed(2)}`;
+    card.append(name, meta);
+    card.onclick = () => selectService(s.id, card);
+    box.appendChild(card);
+  }
 }
-loadServices();
+
+function selectService(id, card) {
+  selectedService = id;
+  document.querySelectorAll(".service").forEach((c) => {
+    c.classList.remove("selected");
+    c.setAttribute("aria-pressed", "false");
+  });
+  card.classList.add("selected");
+  card.setAttribute("aria-pressed", "true");
+  loadSlots();
+}
 
 
 // load slots function
@@ -45,13 +62,15 @@ loadServices();
 
 
 async function loadSlots() {
-  const id = document.getElementById("service-select").value;
+  const id = selectedService;
   const date = document.getElementById("date").value;
   const msg = document.getElementById("slots-msg");
   const list = document.getElementById("slots");
   list.replaceChildren();
   if (!id || !date) {
-    msg.textContent = "Choose a service and a date";
+    msg.textContent = localStorage.getItem("token")
+      ? "Choose a service and a date"
+      : "Tap a service and a date to see availability";
     return;
   }
   msg.textContent = "";
@@ -65,7 +84,7 @@ async function loadSlots() {
     const li = document.createElement("li");
     li.textContent = s.start_time.slice(11) + (s.available ? " - free" : " - taken");
     li.className = s.available ? "free" : "taken";
-    if (s.available) {
+    if (s.available && localStorage.getItem("token")) {
     const btn = document.createElement("button");
     btn.textContent = "Book";
     btn.onclick = () => bookSlot(id, s.start_time);
@@ -230,6 +249,9 @@ function updateView() {
   document.getElementById("hello").textContent = "Hi, " + (localStorage.getItem("name") || "");
   document.getElementById("hero-btn").textContent = token ? "Book now" : "See availability";
   document.getElementById("owner-tools").hidden = role !== "owner";
+  document.getElementById("services-title").textContent = token ? "Choose a service" : "Our services";
+  document.getElementById("slots-title").textContent = token ? "Pick a time" : "Availability";
+  if (selectedService) loadSlots();
 }
 
 function showAuth() {
@@ -245,4 +267,5 @@ function logout() {
   loadBookings();
 }
 
+loadServices();
 updateView();

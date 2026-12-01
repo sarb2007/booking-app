@@ -31,15 +31,13 @@
     </section>
 
     <section class="card">
-      <h2 id="services-title">Services</h2>
-      <ul id="services"></ul>
+      <h2 id="services-title">Our services</h2>
+      <div id="services" class="service-list"></div>
     </section>
 
     <section class="card">
-      <h2>Free slots</h2>
-      <select id="service-select"></select>
-      <input type="date" id="date">
-      <button onclick="loadSlots()">Show slots</button>
+      <h2 id="slots-title">Availability</h2>
+      <input type="date" id="date" onchange="loadSlots()">
       <p id="slots-msg"></p>
       <ul id="slots"></ul>
       <p id="book-msg"></p>
@@ -98,3 +96,4 @@
   <script src="app.js"></script>
 </body>
 </html>
+

@@ -101,3 +101,21 @@ button.primary:hover { background: var(--accent-hover); }
   margin-bottom: 1.5rem;
 }
 .hero p { color: var(--muted); margin: 0 0 1rem; }
+
+.service-list { display: grid; gap: 0.5rem; }
+
+.service {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+}
+.service .meta { color: var(--muted); font-size: 0.9rem; }
+.service.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
