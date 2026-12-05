@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header: back to the customer page, the owner's name, Log out -->
+  <header class="topbar">
+    <span class="brand">Shop name</span>
+    <nav aria-label="Account">
+      <a class="button" href="index.html">View site</a>
+      <span id="hello"></span>
+      <button type="button" onclick="logout()">Log out</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Dashboard</h1>
+    <!-- One place for load errors and the result of cancelling a booking -->
+    <p id="page-msg" class="msg" role="status"></p>
+
+    <!-- ============ Today ============ -->
+    <section class="card">
+      <h2 id="today-title">Today</h2>
+      <div id="today"></div>
+    </section>
+
+    <!-- ============ Coming up (grouped by day) ============ -->
+    <section class="card">
+      <h2>Coming up</h2>
+      <div id="upcoming"></div>
+    </section>
+
+    <!-- ============ Services ============
+         Each row is editable. Save changes one row at a time. -->
+    <section class="card">
+      <h2>Services</h2>
+      <div id="service-rows"></div>
+      <p id="services-msg" class="msg" role="status"></p>
+
+      <h3>Add a service</h3>
+      <div class="row">
+        <input id="svc-name" placeholder="Service name" aria-label="Service name">
+        <input id="svc-duration" type="number" min="1" placeholder="Minutes" aria-label="Minutes">
+        <input id="svc-price" type="number" min="0" step="0.01" placeholder="Price" aria-label="Price">
+        <button type="button" onclick="addService()">Add service</button>
+      </div>
+    </section>
+
+    <!-- ============ Working hours ============
+         Customers can only book inside these hours. -->
+    <section class="card">
+      <h2>Working hours</h2>
+      <div id="hours-rows"></div>
+      <p id="hours-msg" class="msg" role="status"></p>
+
+      <h3>Add working hours</h3>
+      <div class="row">
+        <select id="av-day" aria-label="Day of the week">
+          <option>Mon</option><option>Tue</option><option>Wed</option>
+          <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+        </select>
+        <input id="av-start" type="time" aria-label="Opening time">
+        <input id="av-end" type="time" aria-label="Closing time">
+        <button type="button" onclick="addHours()">Add hours</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="common.js"></script>
+  <script src="owner.js"></script>
+</body>
+</html>

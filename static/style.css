@@ -6,7 +6,8 @@
    4. Cards, services, days, time slots, confirm bar
    5. My bookings
    6. Log in / sign up pop-up
-   7. Footer and motion
+   7. Owner dashboard and link buttons
+   8. Footer and motion
    ===================================================================== */
 
 /* ---------- 1. Design tokens ----------
@@ -302,7 +303,33 @@ dialog[open] { animation: fade 160ms ease; }
 .field input, .field select { width: 100%; }
 .switch { margin: 0.75rem 0 0; color: var(--muted); }
 
-/* ---------- 7. Footer and motion ---------- */
+/* ---------- 7. Owner dashboard and link buttons ---------- */
+
+/* A link that looks like a button (Dashboard, View site) */
+a.button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background var(--ease), border-color var(--ease);
+}
+a.button:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* An editable row: inputs and buttons side by side, wrapping on small screens */
+.edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.edit-row input[type="number"] { width: 6rem; }
+.edit-row .grow { flex: 1 1 10rem; }
+
+/* ---------- 8. Footer and motion ---------- */
 .footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 0.5rem 1rem 2rem; }
 .footer p { margin: 0; }
 

@@ -17,7 +17,7 @@
        Visitors see Log in / Sign up. Logged-in users see their name and Log out.
        app.js (updateView) decides which of the two <nav> blocks is shown. -->
   <header class="topbar">
-    <span class="brand">barber shop</span>
+    <span class="brand">Shop name</span>
 
     <nav id="nav-out" aria-label="Account">
       <button type="button" onclick="openAuth('login')">Log in</button>
@@ -25,6 +25,7 @@
     </nav>
 
     <nav id="nav-in" aria-label="Account" hidden>
+      <a id="dash-link" class="button" href="owner.html" hidden>Dashboard</a>
       <span id="hello"></span>
       <button type="button" onclick="logout()">Log out</button>
     </nav>
@@ -79,34 +80,6 @@
 
       <p id="book-msg" class="msg" role="status"></p>
     </section>
-
-    <!-- ============ Owner tools ============
-         Hidden for everyone except logged-in business owners.
-         (This gets a proper dashboard in the next step.) -->
-    <div id="owner-tools" class="card" hidden>
-      <h2>Owner tools</h2>
-
-      <h3>Add a service</h3>
-      <div class="row">
-        <input id="svc-name" placeholder="Service name" aria-label="Service name">
-        <input id="svc-duration" type="number" min="1" placeholder="Minutes" aria-label="Minutes">
-        <input id="svc-price" type="number" min="0" step="0.01" placeholder="Price" aria-label="Price">
-        <button type="button" onclick="addService()">Add service</button>
-      </div>
-      <p id="svc-msg" class="msg" role="status"></p>
-
-      <h3>Set working hours</h3>
-      <div class="row">
-        <select id="av-day" aria-label="Day of the week">
-          <option>Mon</option><option>Tue</option><option>Wed</option>
-          <option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
-        </select>
-        <input id="av-start" type="time" aria-label="Opening time">
-        <input id="av-end" type="time" aria-label="Closing time">
-        <button type="button" onclick="setHours()">Save hours</button>
-      </div>
-      <p id="av-msg" class="msg" role="status"></p>
-    </div>
 
     <!-- ============ My bookings ============
          Hidden until someone is logged in. -->
@@ -163,7 +136,8 @@
           <label for="su-password">Password (8+ characters)</label>
           <input id="su-password" type="password" autocomplete="new-password" minlength="8" required>
         </div>
-        <div class="field">
+        <!-- Shown by app.js only while no owner exists yet (first owner only) -->
+        <div class="field" id="su-role-field" hidden>
           <label for="su-role">I am a</label>
           <select id="su-role">
             <option value="customer">Customer</option>
@@ -178,6 +152,7 @@
     </div>
   </dialog>
 
+  <script src="common.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

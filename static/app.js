@@ -1,5 +1,7 @@
 /* =====================================================================
    app.js: everything the browser does on the customer page.
+   (Helpers shared with the owner dashboard live in common.js,
+   which must be loaded first.)
 
    1.  State: what the page remembers
    2.  Small helpers (dates, messages, building elements)
@@ -9,7 +11,7 @@
    6.  Day chips and the time grid
    7.  Confirming a booking
    8.  My bookings and cancelling
-   9.  Owner tools (rebuilt as a dashboard in a later step)
+   9.  Owner sign-up check
    10. Start-up
 
    Security reminder: this page only decides what to SHOW.
@@ -26,63 +28,10 @@ const servicesById = new Map();  // id -> service, so the confirm bar can show n
 
 
 /* ---------- 2. Small helpers ---------- */
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-// 5 -> "05"
-function pad(n) { return String(n).padStart(2, "0"); }
-
-// Date object -> "YYYY-MM-DD" using the visitor's own calendar day
-// (toISOString() would use UTC and can show the wrong day late at night).
-function dateToStr(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
-
-// "YYYY-MM-DD HH:MM" (what the server sends) -> Date object
-function toDate(text) {
-  const [day, time] = text.split(" ");
-  const [y, m, d] = day.split("-").map(Number);
-  const [hh, mm] = time.split(":").map(Number);
-  return new Date(y, m - 1, d, hh, mm);
-}
-
-// Date -> "Mon 7 Dec"
-function prettyDate(d) { return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
-
-// "2026-12-07 10:00" -> "Mon 7 Dec, 10:00"
-function prettyDateTime(text) {
-  const d = toDate(text);
-  return `${prettyDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-// Build an element in one line. We always use textContent (never innerHTML),
-// so text from the server can't inject code into the page.
-function el(tag, className = "", text = "") {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text;
-  return node;
-}
-
-// Show a message in a <p class="msg"> element. kind is "", "ok" or "error".
-function setMsg(id, text, kind = "") {
-  const node = document.getElementById(id);
-  node.textContent = text;
-  node.className = "msg " + kind;
-}
-
 // Smooth scroll, unless the visitor's device asks for less motion
 function scrollToId(id) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.getElementById(id).scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-}
-
-// Read the server's error text, if it sent a simple one ("Outside working hours")
-async function readDetail(res) {
-  try {
-    const data = await res.json();
-    return typeof data.detail === "string" ? data.detail : "";
-  } catch (e) {
-    return "";
-  }
 }
 
 // Only logged-in CUSTOMERS can book. Owners and visitors just look.
@@ -93,18 +42,10 @@ function canBook() {
 
 /* ---------- 3. Talking to the server and the logged-in state ---------- */
 
-// fetch() that adds the login token. If the server says 401 while we had a token,
-// the token has expired (they last one hour), so we clear it and ask for a new login.
-async function api(url, options = {}) {
-  const token = localStorage.getItem("token");
-  const headers = { ...(options.headers || {}) };
-  if (token) headers["Authorization"] = "Bearer " + token;
-  const res = await fetch(url, { ...options, headers });
-  if (res.status === 401 && token) {
-    clearSession();
-    openAuth("login", "Your session expired. Please log in again.");
-  }
-  return res;
+// Called by api() (in common.js) when the server says the login token has expired
+function onSessionExpired() {
+  clearSession();
+  openAuth("login", "Your session expired. Please log in again.");
 }
 
 // Show or hide things depending on who is looking.
@@ -124,14 +65,14 @@ function updateView() {
   document.getElementById("slots-title").textContent = canBook() ? "Pick a day and time" : "Availability";
 
   document.getElementById("login-hint").hidden = !!token;                 // "Log in to book" only for visitors
-  document.getElementById("owner-tools").hidden = !token || role !== "owner";
+  document.getElementById("dash-link").hidden = !token || role !== "owner";   // owners get a Dashboard link
   document.getElementById("bookings-card").hidden = !token;               // My bookings only when logged in
   document.getElementById("bookings-title").textContent = role === "owner" ? "Bookings" : "My bookings";
 }
 
 // Forget the login (used by Log out and when a token expires)
 function clearSession() {
-  ["token", "role", "name"].forEach((key) => localStorage.removeItem(key));
+  clearLogin();
   clearSelection();
   setMsg("book-msg", "");
   document.getElementById("bookings").replaceChildren();
@@ -186,6 +127,11 @@ async function doLogin(email, password) {
   localStorage.setItem("role", data.role);
   localStorage.setItem("name", data.name);
 
+  if (data.role === "owner") {
+    location.href = "owner.html";   // owners work in the dashboard
+    return "";
+  }
+
   document.getElementById("login-form").reset();
   document.getElementById("auth").close();
   updateView();
@@ -234,6 +180,8 @@ async function handleSignup(event) {
       document.getElementById("signup-form").reset();
       setMsg("auth-msg", "");
     }
+  } else if (res.status === 403) {
+    setMsg("auth-msg", "Owner sign-up is closed. Sign up as a customer instead.", "error");
   } else if (res.status === 409) {
     setMsg("auth-msg", "That email is already registered. Try logging in.", "error");
   } else if (res.status === 422) {
@@ -556,48 +504,19 @@ async function cancelBooking(id) {
 }
 
 
-/* ---------- 9. Owner tools ---------- */
+/* ---------- 9. Owner sign-up check ---------- */
 
-// Send a POST as the logged-in owner and show the result in a message line.
-// Returns true on success.
-async function ownerPost(url, body, msgId, okText) {
-  const res = await api(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (res.status === 401) return false;   // expired: the log in pop-up is already open
-  if (res.status === 201) {
-    setMsg(msgId, okText, "ok");
-    return true;
+// Only the very first owner can sign up. If an owner already exists,
+// the "I am a" choice stays hidden and everyone signs up as a customer.
+async function checkOwnerSignup() {
+  try {
+    const res = await fetch("/owner-signup-open");
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("su-role-field").hidden = !data.open;
+  } catch (e) {
+    // leave it hidden: a customer sign-up still works
   }
-  if (res.status === 403) {
-    setMsg(msgId, "Only business owners can do this.", "error");
-  } else {
-    setMsg(msgId, (await readDetail(res)) || "Check your details and try again.", "error");
-  }
-  return false;
-}
-
-async function addService() {
-  const ok = await ownerPost("/services", {
-    name: document.getElementById("svc-name").value.trim(),
-    duration_min: Number(document.getElementById("svc-duration").value),
-    price: Number(document.getElementById("svc-price").value),
-  }, "svc-msg", "Service added.");
-  if (ok) {
-    ["svc-name", "svc-duration", "svc-price"].forEach((id) => { document.getElementById(id).value = ""; });
-    await loadServices();   // show the new service without reloading the page
-  }
-}
-
-async function setHours() {
-  const ok = await ownerPost("/availability", {
-    day_of_week: document.getElementById("av-day").value,
-    start_time: document.getElementById("av-start").value,
-    end_time: document.getElementById("av-end").value,
-  }, "av-msg", "Working hours saved.");
-  if (ok) loadSlots();
 }
 
 
@@ -606,3 +525,9 @@ updateView();    // correct header and sections straight away
 renderDays();    // must run before services, because loading services loads times
 loadServices();
 loadBookings();  // does nothing unless someone is logged in
+checkOwnerSignup();
+
+// The dashboard sends owners here with ?expired when their login ran out
+if (new URLSearchParams(location.search).has("expired")) {
+  openAuth("login", "Your session expired. Please log in again.");
+}
